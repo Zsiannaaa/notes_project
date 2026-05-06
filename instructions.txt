@@ -1,0 +1,460 @@
+Act as a senior full-stack PHP developer and system architect.
+
+I need you to design and develop a modern web-based Notes Application using Flight PHP as the backend framework and MySQL as the database.
+
+The project should demonstrate proper database relationships and foreign key delete/update rules, specifically:
+- CASCADE
+- SET NULL
+- RESTRICT
+
+Use a clean modular structure and write production-quality, readable, maintainable code.
+
+Local development environment:
+- XAMPP on Windows
+- Project folder path: C:/xampp/htdocs/notes.com
+- Public entry point: C:/xampp/htdocs/notes.com/public/index.php
+- Local domain: http://notes.com
+- phpMyAdmin: http://localhost/phpmyadmin/
+
+Tech stack:
+- PHP 8+
+- Flight PHP framework
+- MySQL / MariaDB
+- PDO prepared statements
+- HTML, CSS, JavaScript
+- Modern neumorphic UI design
+- Responsive layout for desktop and mobile
+
+Application concept:
+A modern Notes App where users can create notebooks/categories and write notes under them.
+
+Core modules:
+
+1. Authentication
+   - User registration
+   - User login
+   - Secure logout
+   - Password hashing
+   - Session protection
+   - Role support: admin and user
+
+2. Dashboard
+   - Summary cards:
+     - Total notes
+     - Total notebooks/categories
+     - Recently updated notes
+   - Modern neumorphic card-based design
+   - Simple chart or visual summary if possible
+
+3. Notes Management
+   - Create note
+   - View note
+   - Edit note
+   - Delete note
+   - Search notes
+   - Filter notes by notebook/category
+   - Note fields:
+     - id
+     - user_id
+     - notebook_id nullable
+     - title
+     - content
+     - status
+     - created_at
+     - updated_at
+
+4. Notebook / Category Management
+   - Create notebook/category
+   - Edit notebook/category
+   - Delete notebook/category
+   - Show number of notes under each notebook/category
+   - When a notebook/category is deleted, notes should remain and become Uncategorized using ON DELETE SET NULL.
+
+5. Labels / Protected Labels
+   - Create labels for notes
+   - Attach labels to notes
+   - Demonstrate ON DELETE RESTRICT using protected labels
+   - A protected label should not be deleted if it is still attached to notes
+
+Database relationship rules to demonstrate:
+
+1. users → notes
+   - If a user is deleted, all their notes should also be deleted.
+   - Use ON DELETE CASCADE.
+
+2. users → notebooks
+   - If a user is deleted, all their notebooks should also be deleted.
+   - Use ON DELETE CASCADE.
+
+3. notebooks → notes
+   - If a notebook/category is deleted, the notes should remain.
+   - The notebook_id in notes should become NULL.
+   - Use ON DELETE SET NULL.
+
+4. protected_labels → note_label_links
+   - If a protected label is still attached to notes, prevent deletion.
+   - Use ON DELETE RESTRICT.
+
+5. notes → note_label_links
+   - If a note is deleted, its label links should also be deleted.
+   - Use ON DELETE CASCADE.
+
+6. notes → activity_logs
+   - If a note is deleted, related activity logs should also be deleted.
+   - Use ON DELETE CASCADE.
+
+Important:
+Explain in comments or documentation where CASCADE, SET NULL, and RESTRICT are applied and why.
+
+Required database name:
+notes
+
+Do not use notes_app_db.
+Use only this database name:
+
+CREATE DATABASE IF NOT EXISTS notes
+CHARACTER SET utf8mb4
+COLLATE utf8mb4_unicode_ci;
+
+USE notes;
+
+Required database file:
+database/notes_app.sql
+
+The SQL file should include:
+1. CREATE DATABASE statement
+2. USE database statement
+3. All required tables
+4. Primary keys
+5. Foreign keys
+6. ON DELETE CASCADE example
+7. ON DELETE SET NULL example
+8. ON DELETE RESTRICT example
+9. Seed data for testing
+10. Comments explaining each relationship rule
+
+Tables to create:
+- users
+- notebooks
+- notes
+- protected_labels
+- note_label_links
+- activity_logs
+
+Use InnoDB engine because MySQL foreign keys require it.
+Use utf8mb4 character set.
+Add sample seed data.
+Add sample admin and user accounts.
+Use password_hash-compatible password values or clearly mention the default passwords in the README and remind that they should be changed.
+
+Recommended default test accounts:
+- Admin
+  - Email: admin@notes.com
+  - Password: admin123
+- User
+  - Email: user@notes.com
+  - Password: user123
+
+Project structure:
+
+notes.com/
+│── app/
+│   ├── controllers/
+│   │   ├── AuthController.php
+│   │   ├── DashboardController.php
+│   │   ├── NoteController.php
+│   │   ├── NotebookController.php
+│   │   └── LabelController.php
+│   │
+│   ├── models/
+│   │   ├── UserModel.php
+│   │   ├── NoteModel.php
+│   │   ├── NotebookModel.php
+│   │   ├── LabelModel.php
+│   │   └── ActivityLogModel.php
+│   │
+│   ├── middleware/
+│   │   └── AuthMiddleware.php
+│   │
+│   └── helpers/
+│       └── helpers.php
+│
+│── config/
+│   ├── database.php
+│   └── constants.php
+│
+│── public/
+│   ├── index.php
+│   ├── .htaccess
+│   └── assets/
+│       ├── css/
+│       │   └── style.css
+│       ├── js/
+│       │   └── app.js
+│       └── images/
+│
+│── views/
+│   ├── layouts/
+│   │   ├── header.php
+│   │   ├── sidebar.php
+│   │   └── footer.php
+│   │
+│   ├── auth/
+│   │   ├── login.php
+│   │   └── register.php
+│   │
+│   ├── dashboard/
+│   │   └── index.php
+│   │
+│   ├── notes/
+│   │   ├── index.php
+│   │   ├── create.php
+│   │   ├── show.php
+│   │   └── edit.php
+│   │
+│   ├── notebooks/
+│   │   ├── index.php
+│   │   ├── create.php
+│   │   └── edit.php
+│   │
+│   └── labels/
+│       ├── index.php
+│       └── create.php
+│
+│── database/
+│   └── notes_app.sql
+│
+│── .htaccess
+│── composer.json
+│── README.md
+
+Backend requirements:
+- Use Flight PHP routes cleanly.
+- Use controllers for handling requests.
+- Use models for database queries.
+- Use PDO prepared statements only.
+- Do not place SQL queries directly inside views.
+- Use CSRF protection for forms.
+- Validate and sanitize all user inputs.
+- Prevent unauthorized access to user-owned notes.
+- Users should only see their own notes.
+- Admin can view system summaries.
+- Use sessions for authentication.
+- Use role-based access control.
+- Add activity logs for important actions such as creating, updating, and deleting notes.
+
+Model method naming requirements:
+
+Every main model should include classroom-style CRUD methods:
+
+UserModel:
+- getAll()
+  - Admin only: get all users.
+- getId($id)
+  - Get one user by ID.
+- insert($data)
+  - Register or create a new user.
+- updateId($id, $data)
+  - Update user information.
+- deleteId($id)
+  - Admin only: delete a user.
+  - Because notes.user_id and notebooks.user_id use ON DELETE CASCADE, deleting a user should also delete their notes and notebooks.
+
+NotebookModel:
+- getAll($userId)
+  - Get all notebooks/categories owned by the logged-in user.
+- getId($id, $userId)
+  - Get one notebook/category by ID and make sure it belongs to the logged-in user.
+- insert($data)
+  - Create a new notebook/category.
+- updateId($id, $data, $userId)
+  - Update a notebook/category by ID.
+- deleteId($id, $userId)
+  - Delete a notebook/category by ID.
+  - Because notes.notebook_id uses ON DELETE SET NULL, deleting a notebook should not delete the notes.
+  - The notes should become Uncategorized.
+
+NoteModel:
+- getAll($userId)
+  - Get all notes owned by the logged-in user.
+- getId($id, $userId)
+  - Get one note by ID and make sure it belongs to the logged-in user.
+- insert($data)
+  - Create a new note.
+- updateId($id, $data, $userId)
+  - Update a note by ID.
+- deleteId($id, $userId)
+  - Delete a note by ID.
+  - Because note_label_links.note_id and activity_logs.note_id use ON DELETE CASCADE, deleting a note should also delete related label links and related activity logs.
+
+LabelModel:
+- getAll()
+  - Get all labels.
+- getId($id)
+  - Get one label by ID.
+- insert($data)
+  - Create a new label.
+- updateId($id, $data)
+  - Update label information.
+- deleteId($id)
+  - Delete a label by ID.
+  - Because note_label_links.label_id uses ON DELETE RESTRICT, deleting a label should fail if the label is still attached to notes.
+
+ActivityLogModel:
+- getAll()
+  - Admin only: get all activity logs.
+- getByUser($userId)
+  - Get activity logs for one user.
+- insert($data)
+  - Insert a new activity log.
+- deleteId($id)
+  - Admin only: delete one activity log.
+
+Controller requirements:
+- Controllers should call the model methods.
+- Controllers should pass data to views.
+- Controllers should handle redirects and flash messages.
+- Controllers should check CSRF tokens for POST requests.
+- Controllers should prevent IDOR by always checking logged-in user ownership.
+
+Flight PHP routing requirements:
+Create clean routes such as:
+- GET  /login
+- POST /login
+- GET  /register
+- POST /register
+- GET  /logout
+- GET  /dashboard
+- GET  /notes
+- GET  /notes/create
+- POST /notes/store
+- GET  /notes/@id
+- GET  /notes/@id/edit
+- POST /notes/@id/update
+- POST /notes/@id/delete
+- GET  /notebooks
+- GET  /notebooks/create
+- POST /notebooks/store
+- GET  /notebooks/@id/edit
+- POST /notebooks/@id/update
+- POST /notebooks/@id/delete
+- GET  /labels
+- POST /labels/store
+- POST /labels/@id/delete
+- GET  /admin/relationship-demo
+
+CRUD behavior:
+- Create, read, update, delete notes.
+- Create, read, update, delete notebooks.
+- Create and delete labels.
+- Search notes by title/content.
+- Filter notes by notebook/category.
+- When deleting a notebook, use SET NULL so its notes become Uncategorized.
+- When deleting a user, use CASCADE so the user’s notes and notebooks are deleted.
+- When deleting a protected label that is still attached to notes, use RESTRICT so deletion is blocked by the database.
+- Add an admin demo page showing what CASCADE, SET NULL, and RESTRICT mean in this app.
+
+UI requirements:
+- Neumorphic design style.
+- Soft shadows.
+- Rounded cards.
+- Light modern color palette.
+- Clean sidebar navigation.
+- Dashboard cards.
+- Notes displayed as modern cards.
+- Smooth hover effects.
+- Mobile responsive.
+- Search bar for notes.
+- Filter dropdown for notebooks.
+- Clear empty states.
+- Confirmation modals or confirmation forms before delete actions.
+- Show “Uncategorized” for notes with notebook_id = NULL.
+
+Security requirements:
+- Secure password hashing using password_hash().
+- Verify passwords using password_verify().
+- Session-based authentication.
+- Role-based access control.
+- CSRF token protection.
+- No direct access to protected pages.
+- Prevent IDOR, meaning users cannot access notes owned by other users.
+- Use .htaccess to protect folders from directory listing.
+- Do not use GET requests for delete actions.
+- Use POST requests for create, update, and delete actions.
+- Escape output in views using htmlspecialchars().
+- Validate required fields.
+- Use prepared statements for all SQL queries.
+
+.htaccess requirements:
+1. Root .htaccess:
+   - Disable directory listing.
+   - Deny direct access to app, config, database, and views folders if accessed directly.
+
+2. public/.htaccess:
+   - Rewrite all requests to public/index.php for Flight PHP routing.
+   - Disable directory listing.
+
+Database connection requirements:
+- config/database.php should use PDO.
+- Database host: localhost
+- Database name: notes
+- Database user: root
+- Database password: empty string by default for XAMPP
+- Charset: utf8mb4
+
+README requirements:
+Include setup instructions:
+1. Put the project folder in:
+   C:/xampp/htdocs/notes.com
+
+2. Make sure XAMPP Apache and MySQL are running.
+
+3. Import the database:
+   - Go to http://localhost/phpmyadmin/
+   - Import database/notes_app.sql
+   - The SQL file should automatically create the notes database.
+
+4. Configure local virtual host if needed:
+   - Apache vhost should point to:
+     C:/xampp/htdocs/notes.com/public
+
+5. Add this to the Windows hosts file:
+   127.0.0.1 notes.com
+   127.0.0.1 www.notes.com
+
+6. Run:
+   composer install
+
+7. Open:
+   http://notes.com
+
+8. Default accounts:
+   - Admin: admin@notes.com / admin123
+   - User: user@notes.com / user123
+
+9. Include explanation:
+   - CASCADE means child records are automatically deleted when the parent record is deleted.
+   - SET NULL means child records remain, but the foreign key becomes NULL.
+   - RESTRICT means deletion is blocked if child records still reference the parent.
+
+Deliverables:
+1. Full working Flight PHP project.
+2. Complete SQL schema with foreign keys.
+3. Seed data for testing.
+4. README setup guide.
+5. Clear explanation of database relationship rules.
+6. Clean comments in important files.
+7. Modern neumorphic UI.
+8. Working login/register/logout.
+9. Working dashboard.
+10. Working notes CRUD.
+11. Working notebook CRUD.
+12. Working label demo for RESTRICT.
+13. Working admin relationship demo page.
+
+Start by generating the full project structure, then the database schema, then the Flight PHP routes, controllers, models, views, CSS, JavaScript, .htaccess files, composer.json, and README.
+
+Do not make the code spaghetti.
+Use clean separation of concerns.
+Keep the code understandable for students.
+Prioritize correctness, working routing, working database relationships, and clean architecture.

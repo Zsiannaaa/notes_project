@@ -1,0 +1,14 @@
+# Disable directory listing
+Options -Indexes
+
+# Deny direct access to protected folders
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    
+    # Block direct access to app/, config/, database/, views/ folders
+    RewriteRule ^(app|config|database|views)/ - [F,L]
+    
+    # Deny access to sensitive files
+    RewriteRule ^composer\.(json|lock) - [F,L]
+    RewriteRule ^README\.md - [F,L]
+</IfModule>
